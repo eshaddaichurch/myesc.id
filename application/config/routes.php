@@ -53,3 +53,5 @@ $route['default_controller'] = 'Home';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 $route['api/kalender/(:any)'] = 'api/Kalenderapi/$1';
+$route['api/internal/jemaat/cari'] = 'api/internal_jemaat/cari';
+$route['api/internal/jemaat/(:any)'] = 'api/internal_jemaat/detail/$1';
