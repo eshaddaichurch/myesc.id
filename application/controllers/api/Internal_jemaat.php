@@ -5,14 +5,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * Endpoint INTERNAL untuk Marketplace ESC (server-to-server).
  * Wajib mengirim header X-Internal-Key yang sama dengan config internal_api_key.
  * Hanya mengembalikan data minimal. Password, username, dan hash tidak pernah dikirim.
- *
- * Route (application/config/routes.php, letakkan SEBELUM route lain):
- *   $route['api/internal/jemaat/cari'] = 'api/internal_jemaat/cari';
- *   $route['api/internal/jemaat/(:any)'] = 'api/internal_jemaat/detail/$1';
  */
 class Internal_jemaat extends CI_Controller
 {
-    private const FIELD = 'idjemaat, noaj, namalengkap, email, nohp, statusjemaat, foto, statusverifikasiwa, statusverifikasiemail';
+    private const FIELD = 'idjemaat, noaj, namalengkap, email, nohp, statusjemaat, namadc, foto, statusverifikasiwa, statusverifikasiemail';
 
     public function __construct()
     {
@@ -81,6 +77,7 @@ class Internal_jemaat extends CI_Controller
             'email' => $row['email'],
             'nohp' => $row['nohp'],
             'statusjemaat' => $row['statusjemaat'],
+            'namadc' => !empty($row['namadc']) ? $row['namadc'] : null,
             'foto' => !empty($row['foto']) ? base_url('myesc.id/admin/uploads/jemaat/' . $row['foto']) : null,
             'statusverifikasiwa' => (string) $row['statusverifikasiwa'] === '1',
             'statusverifikasiemail' => (string) $row['statusverifikasiemail'] === '1',
