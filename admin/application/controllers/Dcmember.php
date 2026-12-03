@@ -133,7 +133,13 @@ class Dcmember extends MY_Controller
         $statusaktif         = $this->input->post('statusaktif');
 
         
-        if ($this->Dcmember_model->sudahBergabungDc($idjemaat)) {
+        if (
+            $statusaktif === 'Aktif' &&
+            $this->Dcmember_model->sudahBergabungDc(
+                $idjemaat,
+                !empty($iddcmember) ? $iddcmember : null
+            )
+        ) {
             $pesan = '<div>
                         <div class="alert alert-danger alert-dismissable">
                             <button type="button" class="close" data-dismiss="alert" aria-hidden="true">x</button>

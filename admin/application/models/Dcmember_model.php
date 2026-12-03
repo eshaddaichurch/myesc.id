@@ -93,16 +93,18 @@ class Dcmember_model extends CI_Model {
         return $this->db->update($this->tabel, $data);
     }
 
-    public function sudahBergabungDc($idjemaat)
+    public function sudahBergabungDc($idjemaat, $excludeId = null)
     {
-        $rsBergabung = $this->db->query("
-            select * from v_dcmember where idjemaat = '$idjemaat' and statusaktif = 'Aktif'
-        ");
-        if ($rsBergabung->num_rows()>0) {
-            return true;
-        }else{
-            return false;
+        $this->db
+            ->from($this->tabel)
+            ->where('idjemaat', $idjemaat)
+            ->where('statusaktif', 'Aktif');
+
+        if ($excludeId !== null && $excludeId !== '') {
+            $this->db->where('iddcmember !=', $excludeId);
         }
+
+        return $this->db->count_all_results() > 0;
     }
 
 }

@@ -44,6 +44,23 @@ class Auth extends CI_Controller {
         }
 
         $u = $user->row();
+        $token = bin2hex(random_bytes(32));
+        $tokenSaved = $this->db->insert('apptoken', [
+            'idjemaat' => $u->idjemaat,
+            'token' => $token,
+            'created_at' => date('Y-m-d H:i:s'),
+            'expired_at' => date('Y-m-d H:i:s', strtotime('+30 days')),
+        ]);
+
+        if (!$tokenSaved) {
+            $this->output->set_status_header(500);
+            echo json_encode([
+                'status' => false,
+                'message' => 'Sesi login gagal dibuat',
+                'data' => null
+            ]);
+            return;
+        }
 
         echo json_encode([
             'status' => true,
@@ -52,7 +69,8 @@ class Auth extends CI_Controller {
                 'idjemaat'    => $u->idjemaat,
                 'iddc'        => $u->iddc,
                 'namalengkap' => $u->namalengkap,
-                'username'    => $u->username
+                'username'    => $u->username,
+                'token'       => $token
             ]
         ]);
     }
