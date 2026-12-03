@@ -7,8 +7,8 @@ class Resumedc_model extends CI_Model {
     var $tabel     = 'sharedfiles';
     var $idshared = 'idshared';
 
-    var $column_order = array(null,'tglshared','title',null );
-    var $column_search = array('title');
+    var $column_order = array(null, 'tglinsert', 'title', 'kategori', 'status', null);
+    var $column_search = array('title', 'kategori');
     var $order = array('idshared' => 'desc'); // default order
 
 
@@ -23,6 +23,7 @@ class Resumedc_model extends CI_Model {
     private function _get_datatables_query()
     {
         $this->db->from($this->tabelview);
+        $this->db->where('jenisshared', 'DC DM/CT');
         $i = 0;
         foreach ($this->column_search as $item)
         {
@@ -61,17 +62,20 @@ class Resumedc_model extends CI_Model {
     public function count_all()
     {
         $this->db->select('count(*) as jlh');
+        $this->db->where('jenisshared', 'DC DM/CT');
         return $this->db->get($this->tabelview)->row()->jlh;
     }
 
     public function get_all()
     {
+        $this->db->where('jenisshared', 'DC DM/CT');
         return $this->db->get($this->tabelview);
     }
 
     public function get_by_id($idshared)
     {
         $this->db->where('idshared', $idshared);
+        $this->db->where('jenisshared', 'DC DM/CT');
         return $this->db->get($this->tabelview);
     }
 
@@ -81,6 +85,7 @@ class Resumedc_model extends CI_Model {
             $this->db->trans_begin();
             
             $this->db->where('idshared', $idshared);
+            $this->db->where('jenisshared', 'DC DM/CT');
             $this->db->delete($this->tabel);
         
             if ($this->db->trans_status() === FALSE) {
@@ -112,6 +117,7 @@ class Resumedc_model extends CI_Model {
     public function update($data, $idshared)
     {
         $this->db->where('idshared', $idshared);
+        $this->db->where('jenisshared', 'DC DM/CT');
         return $this->db->update($this->tabel, $data);
     }
 

@@ -162,6 +162,24 @@ class Disciples_community extends MY_Controller
 
 		$simpan = $this->Disciples_community_model->simpanpermohonanbergabung($dataPemohon);
 		if ($simpan) {
+			// Notifikasi ke DM juga untuk pengajuan dari form biasa.
+			try {
+				$rowDc = $this->Disciples_community_model->getDC($iddc)->row();
+				$rowJemaat = $this->App->getInfoJemaat($idjemaat);
+
+				if ($rowDc && $rowJemaat) {
+					$this->_kirimPushNotifikasi(
+						$rowDc->iddc,
+						'Permohonan Bergabung Baru',
+						ucwords(strtolower($rowJemaat->namalengkap)) . ' ingin bergabung di ' . $rowDc->namadc
+					);
+				} else {
+					log_message('error', 'Push permohonan DC tidak dikirim: data DC atau jemaat tidak ditemukan.');
+				}
+			} catch (\Throwable $e) {
+				log_message('error', 'Gagal mengirim push permohonan DC: ' . $e->getMessage());
+			}
+
 			$pesan = "<script>
                             swal('Berhasil', 'Permohonan berhasil disimpan.', 'success');
                         </script>";
@@ -222,14 +240,22 @@ Kami sangat menghargai setiap langkah iman yang Saudara ambil untuk bertumbuh da
 Saat ini data pendaftaran Saudara sudah kami terima.
 *Tim kami akan segera menghubungi Saudara melalui WhatsApp* untuk informasi dan langkah selanjutnya. 
 Tuhan Yesus memberkati';
-			$this->whatsapp->send_message(formatNomorWhatsapp($rowJemaat->nohp), $pesanWA);
+			try {
+				$this->whatsapp->send_message(formatNomorWhatsapp($rowJemaat->nohp), $pesanWA);
+			} catch (\Throwable $e) {
+				log_message('error', 'Gagal kirim WA permohonan DCM ke jemaat: ' . $e->getMessage());
+			}
 
 			$pesanWADM = 'Shalom DM ' . ucwords(strtolower($rowDc->namadm)) . ',
 Ada *pendaftaran DCM baru atas nama ' . ucwords(strtolower($rowJemaat->namalengkap)) . '* yang menunggu untuk ditindaklanjuti.
 Mohon segera melakukan pengecekan dan approval melalui Aplikasi MyDC+, agar proses pemuridan dapat berjalan tepat waktu.
 Terima kasih atas kesediaan dan kesetiaan DM dalam melayani.
 Tuhan memberkati';
-			$this->whatsapp->send_message(formatNomorWhatsapp($rowDc->nohpdm), $pesanWADM);
+			try {
+				$this->whatsapp->send_message(formatNomorWhatsapp($rowDc->nohpdm), $pesanWADM);
+			} catch (\Throwable $e) {
+				log_message('error', 'Gagal kirim WA permohonan DCM ke DM: ' . $e->getMessage());
+			}
 
 			// ✅ TAMBAHKAN DI SINI - Kirim Push Notification ke DM
 			$this->_kirimPushNotifikasi(
@@ -253,6 +279,7 @@ Tuhan memberkati';
 			->row();
 
 		if (!$rsToken || empty($rsToken->token)) {
+			log_message('error', 'Push permohonan DC tidak dikirim: token belum terdaftar untuk DC ' . $iddc);
 			return;
 		}
 
@@ -278,7 +305,27 @@ Tuhan memberkati';
 		]);
 
 		$response = curl_exec($ch);
+		$curlError = curl_error($ch);
+		$httpStatus = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 		curl_close($ch);
+
+		if ($response === false) {
+			log_message('error', 'Gagal menghubungi Expo Push API: ' . $curlError);
+			return false;
+		}
+
+		if ($httpStatus < 200 || $httpStatus >= 300) {
+			log_message('error', 'Expo Push API mengembalikan HTTP ' . $httpStatus . ': ' . $response);
+			return $response;
+		}
+
+		$responseData = json_decode($response, true);
+		if (isset($responseData['data'][0]['status']) && $responseData['data'][0]['status'] === 'error') {
+			$errorMessage = isset($responseData['data'][0]['message'])
+				? $responseData['data'][0]['message']
+				: 'Unknown Expo push error';
+			log_message('error', 'Expo menolak push permohonan DC: ' . $errorMessage);
+		}
 
 		return $response;
 	}

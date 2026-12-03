@@ -64,7 +64,8 @@ class Resumedc extends MY_Controller
                 $row = array();
                 $row[] = $no;
                 $row[] = $rowdata->tglinsert;
-                $row[] = '<a href="' . base_url('uploads/sharedfiles/resumedc/') . $rowdata->fileshared . '" target="_blank">' . $rowdata->title . '</a>';
+                $row[] = '<a href="' . base_url('uploads/sharedfiles/resumedc/') . rawurlencode($rowdata->fileshared) . '" target="_blank">' . html_escape($rowdata->title) . '</a>';
+                $row[] = html_escape($rowdata->kategori ?: 'Panduan DC');
                 $row[] = $status;
                 $row[] = '<a href="' . site_url('resumedc/edit/' . $this->encrypt->encode($rowdata->idshared)) . '" class="btn btn-sm btn-warning btn-circle"><i class="fa fa-edit"></i></a> | 
                         <a href="' . site_url('resumedc/delete/' . $this->encrypt->encode($rowdata->idshared)) . '" class="btn btn-sm btn-danger btn-circle" id="hapus"><i class="fa fa-trash"></i></a>';
@@ -123,18 +124,29 @@ class Resumedc extends MY_Controller
     {
         $idshared = $this->input->post('idshared');
         $title = $this->input->post('title');
+        $kategori = trim((string) $this->input->post('kategori', TRUE));
         $status = $this->input->post('status');
         $deskripsisingkat = $this->input->post('deskripsisingkat');
         $fileshared_lama = $this->input->post('fileshared_lama');
         $tglinsert = date('Y-m-d H:i:s');
         $tglupdate = date('Y-m-d H:i:s');
 
+        if ($kategori === '') {
+            $kategori = 'Panduan DC';
+        }
+        if (function_exists('mb_strlen') ? mb_strlen($kategori, 'UTF-8') > 100 : strlen($kategori) > 100) {
+            $pesan = '<div class="alert alert-danger">Nama folder maksimal 100 karakter.</div>';
+            $this->session->set_flashdata('pesan', $pesan);
+            redirect('resumedc');
+            return;
+        }
+
         $fileshared = $this->App->uploadPdf($_FILES, 'fileshared', $fileshared_lama, 'sharedfiles/resumedc', '5000');
         if (empty($fileshared)) {
             $pesan = '<div>
                         <div class="alert alert-danger alert-dismissable">
                             <button type="button" class="close" data-dismiss="alert" aria-hidden="true">x</button>
-                            <strong>Gagal!</strong> File resume belum ada!
+                            <strong>Gagal!</strong> File dokumen DC belum ada!
                         </div>
                     </div>';
             $this->session->set_flashdata('pesan', $pesan);
@@ -152,6 +164,7 @@ class Resumedc extends MY_Controller
             $data = array(
                 'tglpublish' => $tglpublish,
                 'title' => $title,
+                'kategori' => $kategori,
                 'fileshared' => $fileshared,
                 'idjemaatadmin' => $this->session->userdata('idjemaat'),
                 'deskripsisingkat' => $deskripsisingkat,
@@ -187,6 +200,7 @@ class Resumedc extends MY_Controller
             $data = array(
                 'tglpublish' => $tglpublish,
                 'title' => $title,
+                'kategori' => $kategori,
                 'fileshared' => $fileshared,
                 'idjemaatadmin' => $this->session->userdata('idjemaat'),
                 'deskripsisingkat' => $deskripsisingkat,

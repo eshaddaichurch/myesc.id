@@ -6,7 +6,7 @@ $this->load->view("template/sidemenu");
 
 <div class="row" id="toni-breadcrumb">
   <div class="col-6">
-    <h4 class="text-dark mt-2">Resume DC</h4>
+    <h4 class="text-dark mt-2">Dokumen DC</h4>
   </div>
   <div class="col-6">
     <ol class="breadcrumb float-sm-right">
@@ -21,7 +21,7 @@ $this->load->view("template/sidemenu");
   <div class="col-md-12">
     <div class="card" id="cardcontent">
       <div class="card-header" id="lbljudul">
-        <h5 class="card-title">List Resume DC</h5>
+        <h5 class="card-title">Daftar Dokumen DC</h5>
         <a href="<?php echo (site_url('resumedc/tambah')) ?>" class="btn btn-sm btn-primary float-right"><i class="fa fa-plus-circle"></i> Tambah Data</a>
       </div>
       <div class="card-body">
@@ -43,6 +43,7 @@ $this->load->view("template/sidemenu");
                     <th style="width: 5%; text-align: center;">No</th>
                     <th style="text-align: center; width: 15%;">Tgl Dibuat</th>
                     <th style="text-align: center;">Title</th>
+                    <th style="text-align: center;">Folder DC</th>
                     <th style="text-align: center; width: 20%;">Status</th>
                     <th style="text-align: center; width: 10%;;">Aksi</th>
                   </tr>
@@ -103,6 +104,10 @@ $this->load->view("template/sidemenu");
         },
         {
           "targets": [4],
+          "className": "dt-body-center"
+        },
+        {
+          "targets": [5],
           "orderable": false,
           "className": "dt-body-center"
         },

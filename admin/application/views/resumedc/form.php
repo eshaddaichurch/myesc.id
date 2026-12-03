@@ -6,12 +6,12 @@ $this->load->view("template/sidemenu");
 
 <div class="row" id="toni-breadcrumb">
   <div class="col-6">
-    <h4 class="text-dark mt-2">Resume DC</h4>
+    <h4 class="text-dark mt-2">Dokumen DC</h4>
   </div>
   <div class="col-6">
     <ol class="breadcrumb float-sm-right">
       <li class="breadcrumb-item"><a href="<?php echo (site_url()) ?>">Home</a></li>
-      <li class="breadcrumb-item"><a href="<?php echo (site_url('resumedc')) ?>">Resume DC</a></li>
+      <li class="breadcrumb-item"><a href="<?php echo (site_url('resumedc')) ?>">Dokumen DC</a></li>
       <li class="breadcrumb-item active" id="lblactive"></li>
     </ol>
 
@@ -57,6 +57,21 @@ $this->load->view("template/sidemenu");
 
                 <div class="col-12">
                   <div class="form-group row required">
+                    <label for="kategori" class="col-md-3 col-form-label">Folder DC</label>
+                    <div class="col-md-9">
+                      <input type="text" name="kategori" id="kategori" class="form-control" list="kategori-list" maxlength="100" placeholder="Contoh: Pengumuman, Panduan DC, Materi" required>
+                      <datalist id="kategori-list">
+                        <option value="Pengumuman"></option>
+                        <option value="Panduan DC"></option>
+                        <option value="Materi"></option>
+                      </datalist>
+                      <small class="form-text text-muted">Pilih saran atau tulis nama folder baru. Dokumen dengan nama folder sama akan dikelompokkan bersama.</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group row required">
                     <label for="" class="col-md-3 col-form-label">Status</label>
                     <div class="col-md-9">
                       <select name="status" id="status" class="form-control select2">
@@ -78,7 +93,7 @@ $this->load->view("template/sidemenu");
 
                 <div class="col-12">
                   <div class="form-group row required">
-                    <label for="" class="col-md-3 col-form-label">File Resume</label>
+                    <label for="" class="col-md-3 col-form-label">File Dokumen DC</label>
                     <div class="col-md-9 row">
                       <div class="col-12">
                         <input type="file" name="fileshared" id="fileshared" title="Pilih File" accept=".pdf">
@@ -142,6 +157,7 @@ $this->load->view("template/sidemenu");
           $("#lblID").html(result.idshared);
           $("#idshared").val(result.idshared);
           $("#title").val(result.title);
+          $("#kategori").val(result.kategori || "Panduan DC");
           $("#status").val(result.status).trigger('change');
           $("#deskripsisingkat").val(result.deskripsisingkat);
           $("#fileshared_lama").val(result.fileshared);
@@ -152,11 +168,11 @@ $this->load->view("template/sidemenu");
         });
 
 
-      $("#lbljudul").html("Edit Data Disciples Community");
+      $("#lbljudul").html("Edit Dokumen DC");
       $("#lblactive").html("Edit");
 
     } else {
-      $("#lbljudul").html("Tambah Data Disciples Community");
+      $("#lbljudul").html("Tambah Dokumen DC");
       $("#lblactive").html("Tambah");
     }
 
@@ -173,6 +189,17 @@ $this->load->view("template/sidemenu");
             notEmpty: {
               message: "title/judul tidak boleh kosong"
             },
+          }
+        },
+        kategori: {
+          validators: {
+            notEmpty: {
+              message: "Nama folder DC wajib diisi"
+            },
+            stringLength: {
+              max: 100,
+              message: "Nama folder maksimal 100 karakter"
+            }
           }
         },
       }
