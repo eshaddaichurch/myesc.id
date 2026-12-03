@@ -3,88 +3,93 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class AbsendcModel extends CI_Model
 {
-    // ✅ Tambahkan parameter $iddc untuk support API
     public function get_all($iddc = null)
     {
-        // Jika tidak ada parameter, gunakan session (untuk website)
         if ($iddc === null) {
             $iddc = $this->session->userdata('iddc');
         }
-        
-        $this->db->where('iddc', $iddc);
-        $this->db->order_by('tglabsen', 'desc');
-        return $this->db->get('dcabsen');
+
+        return $this->db
+            ->select(
+                'idabsen, iddc, idpengguna, tglabsen, foto, keterangan, jenis_pertemuan, totalpeserta'
+            )
+            ->where('iddc', $iddc)
+            ->order_by('tglabsen', 'DESC')
+            ->get('dcabsen');
     }
 
     public function get_by_id($idabsen)
     {
-        $this->db->where('idabsen', $idabsen);
-        return $this->db->get('dcabsen');
+        return $this->db
+            ->where('idabsen', $idabsen)
+            ->get('dcabsen');
     }
 
-    // ✅ TAMBAH METHOD BARU UNTUK DETAIL ABSENSI
     public function get_detail_absensi($idabsen)
     {
-        $this->db->select('
-            a.*,
-            COUNT(b.idjemaat) as totalpeserta
-        ');
-        $this->db->from('dcabsen a');
-        $this->db->join('dcabsen_detail b', 'a.idabsen = b.idabsen', 'left');
-        $this->db->where('a.idabsen', $idabsen);
-        $this->db->group_by('a.idabsen');
-        return $this->db->get();
+        return $this->db
+            ->select(
+                'idabsen, iddc, idpengguna, tglabsen, keterangan, jenis_pertemuan, totalpeserta, foto'
+            )
+            ->where('idabsen', $idabsen)
+            ->get('dcabsen');
     }
 
-    // ✅ TAMBAH METHOD BARU UNTUK DAFTAR PESERTA
     public function get_peserta_absensi($idabsen)
     {
-        $this->db->select('
-            b.idjemaat,
-            j.namalengkap,
-            j.foto
-        ');
-        $this->db->from('dcabsen_detail b');
-        $this->db->join('jemaat j', 'b.idjemaat = j.idjemaat', 'left');
-        $this->db->where('b.idabsen', $idabsen);
-        $this->db->order_by('j.namalengkap', 'ASC');
-        return $this->db->get();
+        return $this->db
+            ->select('b.idjemaat, j.namalengkap, j.foto')
+            ->from('dcabsen_detail b')
+            ->join('jemaat j', 'b.idjemaat = j.idjemaat', 'left')
+            ->where('b.idabsen', $idabsen)
+            ->order_by('j.namalengkap', 'ASC')
+            ->get();
     }
 
     public function simpan($dataHeader, $dataJemaat)
     {
+        if (!is_array($dataJemaat) || empty($dataJemaat)) {
+            return false;
+        }
+
+        $dataJemaat = array_values(array_unique($dataJemaat));
+        $dataHeader['totalpeserta'] = count($dataJemaat);
+
         try {
             $this->db->trans_begin();
+
             $this->db->insert('dcabsen', $dataHeader);
-
-            $absenHadir = array();
             $idabsen = $this->db->insert_id();
-            if (count($dataJemaat) > 0) {
-                foreach ($dataJemaat as $value) {
-                    $idjemaat = $value;
-                    array_push($absenHadir, array(
-                        'idabsen' => $idabsen,
-                        'idjemaat' => $idjemaat,
-                    ));
-                }
-                $this->db->insert_batch('dcabsen_detail', $absenHadir);
-            }
 
-            if ($this->db->trans_status() === FALSE) {
+            if (!$idabsen) {
                 $this->db->trans_rollback();
                 return false;
-            } else {
-                $this->db->trans_commit();
-                return true;
             }
-        } catch (\Throwable $th) {
+
+            $absenHadir = [];
+            foreach ($dataJemaat as $idjemaat) {
+                $absenHadir[] = [
+                    'idabsen' => $idabsen,
+                    'idjemaat' => $idjemaat,
+                ];
+            }
+
+            $this->db->insert_batch('dcabsen_detail', $absenHadir);
+
+            if ($this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                return false;
+            }
+
+            $this->db->trans_commit();
+            return true;
+        } catch (\Throwable $e) {
             $this->db->trans_rollback();
+            log_message('error', 'Gagal menyimpan absensi: ' . $e->getMessage());
             return false;
         }
     }
 
-    // dari api mobile
-    // ✅ AMBIL MEMBER DC (UNTUK MOBILE API)
     public function get_member_dc($iddc)
     {
         return $this->db
@@ -94,5 +99,4 @@ class AbsendcModel extends CI_Model
             ->order_by('namalengkap', 'ASC')
             ->get();
     }
-
 }

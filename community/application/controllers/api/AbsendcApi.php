@@ -84,15 +84,33 @@ class AbsendcApi extends CI_Controller
         ]);
     }
 
+    // Tambahkan ke dalam class AbsendcApi.
+    private function validateJenisPertemuan($raw)
+    {
+        $jenis = $raw['jenis_pertemuan'] ?? '';
+
+        if (!in_array($jenis, ['dc_reguler', 'one_on_one'], true)) {
+            $this->response(
+                false,
+                [],
+                'Jenis pertemuan wajib dipilih dan tidak valid'
+            );
+        }
+
+        return $jenis;
+    }
+
     /*
      * ===============================
      * 📌 LIST ABSENSI
      * ===============================
      */
+    // Ganti method list() dengan ini.
     public function list()
     {
         $iddc = $this->validateIddcHeader();
 
+        // get_all() harus menyertakan kolom jenis_pertemuan.
         $rs = $this->AbsendcModel->get_all($iddc);
 
         $data = [];
@@ -102,6 +120,7 @@ class AbsendcApi extends CI_Controller
                 'tglabsen' => $row->tglabsen,
                 'totalpeserta' => (int) $row->totalpeserta,
                 'keterangan' => $row->keterangan,
+                'jenis_pertemuan' => $row->jenis_pertemuan ?? null,
                 'formatted_date' => formatHariTanggalJam($row->tglabsen),
                 'foto' => $row->foto
             ];
@@ -134,6 +153,7 @@ class AbsendcApi extends CI_Controller
         if ((string) $row->iddc !== (string) $iddc) {
             $this->response(false, [], 'Akses ditolak');
         }
+        
 
         $peserta = $this->AbsendcModel->get_peserta_absensi($idabsen);
 
@@ -144,6 +164,7 @@ class AbsendcApi extends CI_Controller
                 'keterangan' => $row->keterangan,
                 'totalpeserta' => (int) $row->totalpeserta,
                 'formatted_date' => formatHariTanggalJam($row->tglabsen),
+                'jenis_pertemuan' => $row->jenis_pertemuan ?? null,
                 'foto' => $row->foto
             ],
             'peserta' => $peserta->result_array()
@@ -236,6 +257,8 @@ class AbsendcApi extends CI_Controller
                 $this->response(false, [], 'Data idjemaat tidak valid');
             }
 
+            $jenisPertemuan = $this->validateJenisPertemuan($raw);
+
             /*
              * ===============================
              * 🔥 HANDLE FOTO BASE64
@@ -274,6 +297,7 @@ class AbsendcApi extends CI_Controller
                 'keterangan' => $raw['keterangan'] ?? '',
                 'totalpeserta' => count($raw['idjemaat']),
                 'tglabsen' => !empty($raw['tglabsen']) ? $raw['tglabsen'] : date('Y-m-d H:i:s'),
+                'jenis_pertemuan' => $jenisPertemuan,
                 'foto' => $nama_file,  // ✅ BUKAN BASE64
             ]);
 
@@ -316,6 +340,8 @@ class AbsendcApi extends CI_Controller
             if (!is_array($raw)) {
                 $this->response(false, [], 'Payload JSON tidak valid');
             }
+
+            $jenisPertemuan = $this->validateJenisPertemuan($raw);
 
             $idabsen = (int) ($raw['idabsen'] ?? 0);
             if ($idabsen <= 0) {
@@ -360,6 +386,7 @@ class AbsendcApi extends CI_Controller
             $dataHeader = [
                 'keterangan'   => $raw['keterangan'] ?? '',
                 'totalpeserta' => count($pesertaIds),
+                'jenis_pertemuan' => $jenisPertemuan,
                 'tglabsen'     => $tglabsen,
             ];
 
