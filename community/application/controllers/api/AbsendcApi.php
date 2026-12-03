@@ -127,7 +127,11 @@ class AbsendcApi extends CI_Controller
         $row = $rs->row();
 
         // Proteksi DC
-        if ($row->iddc !== $iddc) {
+        // if ($row->iddc !== $iddc) {
+        //     $this->response(false, [], 'Akses ditolak');
+        // }
+
+        if ((string) $row->iddc !== (string) $iddc) {
             $this->response(false, [], 'Akses ditolak');
         }
 
@@ -296,6 +300,150 @@ class AbsendcApi extends CI_Controller
             $this->response(false, [
                 'exception' => $e->getMessage()
             ], 'Exception server');
+        }
+    }
+
+    public function update()
+    {
+        $newPhotoPath = null;
+        $transactionStarted = false;
+        $folder = FCPATH . 'uploads/absensi/';
+
+        try {
+            $iddc = $this->validateIddcHeader();
+            $raw = json_decode($this->input->raw_input_stream, true);
+
+            if (!is_array($raw)) {
+                $this->response(false, [], 'Payload JSON tidak valid');
+            }
+
+            $idabsen = (int) ($raw['idabsen'] ?? 0);
+            if ($idabsen <= 0) {
+                $this->response(false, [], 'idabsen wajib');
+            }
+
+            if (!isset($raw['idjemaat']) || !is_array($raw['idjemaat'])) {
+                $this->response(false, [], 'Data peserta tidak valid');
+            }
+
+            // Pastikan absensi ini milik DC dari header, bukan iddc dari body.
+            $absensi = $this->db
+                ->where('idabsen', $idabsen)
+                ->where('iddc', $iddc)
+                ->get('dcabsen')
+                ->row();
+
+            if (!$absensi) {
+                $this->response(false, [], 'Absensi tidak ditemukan atau akses ditolak');
+            }
+
+            $pesertaIds = [];
+            foreach ($raw['idjemaat'] as $idjemaat) {
+                $idjemaat = (int) $idjemaat;
+                if ($idjemaat > 0) {
+                    $pesertaIds[$idjemaat] = $idjemaat;
+                }
+            }
+            $pesertaIds = array_values($pesertaIds);
+
+            if (count($pesertaIds) === 0) {
+                $this->response(false, [], 'Pilih minimal satu peserta');
+            }
+
+            $tglabsen = trim($raw['tglabsen'] ?? '');
+            $parsedDate = DateTime::createFromFormat('Y-m-d H:i:s', $tglabsen);
+
+            if (!$parsedDate || $parsedDate->format('Y-m-d H:i:s') !== $tglabsen) {
+                $this->response(false, [], 'Format tanggal absensi tidak valid');
+            }
+
+            $dataHeader = [
+                'keterangan'   => $raw['keterangan'] ?? '',
+                'totalpeserta' => count($pesertaIds),
+                'tglabsen'     => $tglabsen,
+            ];
+
+            // Foto lama tetap dipakai jika body tidak mengirim foto baru.
+            if (!empty($raw['foto'])) {
+                $base64 = preg_replace('#^image/\w+;base64,#i', '', $raw['foto']);
+                $binary = base64_decode($base64, true);
+
+                if ($binary === false) {
+                    $this->response(false, [], 'Format foto tidak valid');
+                }
+
+                if (!is_dir($folder) && !@mkdir($folder, 0755, true)) {
+                    $this->response(false, [], 'Folder foto tidak dapat dibuat');
+                }
+
+                $namaFile = 'absen_' . date('Ymd_His') . '_' . uniqid() . '.jpg';
+                $newPhotoPath = $folder . $namaFile;
+
+                if (@file_put_contents($newPhotoPath, $binary) === false) {
+                    $newPhotoPath = null;
+                    $this->response(false, [], 'Foto gagal disimpan');
+                }
+
+                $dataHeader['foto'] = $namaFile;
+            }
+
+            $this->db->trans_begin();
+            $transactionStarted = true;
+
+            $this->db
+                ->where('idabsen', $idabsen)
+                ->where('iddc', $iddc)
+                ->update('dcabsen', $dataHeader);
+
+            $this->db
+                ->where('idabsen', $idabsen)
+                ->delete('dcabsen_detail');
+
+            foreach ($pesertaIds as $idjemaat) {
+                $this->db->insert('dcabsen_detail', [
+                    'idabsen' => $idabsen,
+                    'idjemaat' => $idjemaat,
+                ]);
+            }
+
+            if ($this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                $transactionStarted = false;
+
+                if ($newPhotoPath && is_file($newPhotoPath)) {
+                    @unlink($newPhotoPath);
+                }
+
+                $this->response(false, [], 'Gagal memperbarui absensi');
+            }
+
+            $this->db->trans_commit();
+            $transactionStarted = false;
+
+            // Hapus foto lama hanya setelah perubahan database berhasil.
+            if ($newPhotoPath && !empty($absensi->foto)) {
+                $oldPhotoPath = $folder . basename($absensi->foto);
+                if (is_file($oldPhotoPath)) {
+                    @unlink($oldPhotoPath);
+                }
+            }
+
+            $this->response(
+                true,
+                ['idabsen' => $idabsen],
+                'Absensi berhasil diperbarui'
+            );
+        } catch (Throwable $e) {
+            if ($transactionStarted) {
+                $this->db->trans_rollback();
+            }
+
+            if ($newPhotoPath && is_file($newPhotoPath)) {
+                @unlink($newPhotoPath);
+            }
+
+            log_message('error', 'Gagal update absensi: ' . $e->getMessage());
+            $this->response(false, [], 'Gagal memperbarui absensi');
         }
     }
 }
