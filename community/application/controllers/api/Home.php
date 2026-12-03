@@ -13,45 +13,34 @@ class Home extends CI_Controller
     {
         $iddc = $this->input->get('iddc');
 
-        $dm = $this->db->query("
-            SELECT COUNT(*) AS jumlah
+        $counts = $this->db->query("
+            SELECT COUNT(CASE WHEN statuskeanggotaan = 'Disciples maker' THEN 1 END) AS dm,
+                   COUNT(CASE WHEN statuskeanggotaan = 'Core Team' THEN 1 END) AS core,
+                   COUNT(CASE WHEN statuskeanggotaan = 'Anggota' THEN 1 END) AS member_count
             FROM v_dcmember
-            WHERE iddc = '$iddc'
-            AND statuskeanggotaan = 'Disciples maker'
-        ")->row()->jumlah;
-
-        $core = $this->db->query("
-            SELECT COUNT(*) AS jumlah
-            FROM v_dcmember
-            WHERE iddc = '$iddc'
-            AND statuskeanggotaan = 'Core Team'
-        ")->row()->jumlah;
-
-        $member = $this->db->query("
-            SELECT COUNT(*) AS jumlah
-            FROM v_dcmember
-            WHERE iddc = '$iddc'
-            AND statuskeanggotaan = 'Anggota'
-        ")->row()->jumlah;
+            WHERE iddc = ? AND statusaktif = 'Aktif'
+        ", [$iddc])->row();
+        $core = (int) $counts->core;
+        $member = (int) $counts->member_count;
 
         // Ambil data user berdasarkan iddc (DM nya)
         $user = $this->db->query("
         SELECT j.foto, j.namalengkap
         FROM v_dcmember v
         JOIN jemaat j ON j.idjemaat = v.idjemaat
-        WHERE v.iddc = '$iddc'
+        WHERE v.iddc = ?
         AND v.statuskeanggotaan = 'Disciples maker'
         LIMIT 1
-        ")->row();
+        ", [$iddc])->row();
 
         echo json_encode([
             'status' => true,
             'data' => [
-                'dm' => (int) $dm,
-                'core' => (int) $core,
-                'member' => (int) $member,
-                'total' => (int) ($core + $member),
-                'foto' => 'https://myesc.id/myesc.id/admin/uploads/jemaat/' . $user->foto,
+                'dm' => (int) $counts->dm,
+                'core' => $core,
+                'member' => $member,
+                'total' => $core + $member,
+                'foto' => !empty($user->foto) ? 'https://myesc.id/myesc.id/admin/uploads/jemaat/' . $user->foto : null,
             ]
         ]);
     }

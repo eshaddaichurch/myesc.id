@@ -177,10 +177,7 @@ class Resumedc extends MY_Controller
 
             // ✅ Kirim notif hanya jika status Publish
             if ($simpan && $status == 'Publish') {
-                $this->_kirimPushNotifikasiSemua(
-                    'Shalom DM',
-                    'Ada file baru telah diupload: ' . $title
-                );
+                $this->_kirimNotifikasiDokumen($kategori, $title);
             }
 
             // ✅ EDIT
@@ -212,10 +209,7 @@ class Resumedc extends MY_Controller
 
             // ✅ Kirim notif hanya saat pertama kali publish
             if ($simpan && $kirimNotif) {
-                $this->_kirimPushNotifikasiSemua(
-                    'Shalom DM',
-                    'Ada file baru telah diupload: ' . $title
-                );
+                $this->_kirimNotifikasiDokumen($kategori, $title);
             }
         }
 
@@ -249,8 +243,26 @@ class Resumedc extends MY_Controller
     }
 
     // ✅ Fungsi kirim notifikasi ke semua DM
-    private function _kirimPushNotifikasiSemua($judul, $pesan)
+    private function _kirimNotifikasiDokumen($kategori, $judulFile)
     {
+        switch (strtolower($kategori)) {
+            case 'panduan dc':
+                $judul = 'Shalom DM';
+                $pesan = 'Ada file baru telah diupload: ' . $judulFile;
+                break;
+            case 'pengumuman':
+                $judul = 'Pengumuman DC';
+                $pesan = 'Shalom DM, ada pengumuman baru: ' . $judulFile;
+                break;
+            case 'materi':
+                $judul = 'Materi DC baru';
+                $pesan = 'Shalom DM, materi “' . $judulFile . '” sudah tersedia.';
+                break;
+            default:
+                $judul = 'Dokumen baru di ' . $kategori;
+                $pesan = 'Shalom DM, silakan buka “' . $judulFile . '” di folder ' . $kategori . '.';
+        }
+
         $rsTokens = $this->db->get('push_tokens')->result();
 
         if (empty($rsTokens)) {
