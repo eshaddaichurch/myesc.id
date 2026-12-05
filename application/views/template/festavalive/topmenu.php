@@ -151,14 +151,12 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     position: relative;
     z-index: 10;
     isolation: isolate;
-    width: calc(100% - 48px);
-    margin: 10px auto 0;
-    background: rgba(7, 14, 22, 0.78);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
-    border: 1px solid rgba(220, 239, 255, 0.42);
-    border-radius: 15px;
-    box-shadow: 0 8px 28px rgba(0, 15, 35, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    width: 100%;
+    margin: 0;
+    background: rgba(177, 205, 226, 0.2);
+    border: 1px solid rgba(220, 239, 255, 0.48);
+    border-radius: 0;
+    box-shadow: 0 8px 28px rgba(0, 15, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -12px 30px rgba(188, 219, 241, 0.1);
 }
 .navbar-frosted::before,
 .mob-topbar::before {
@@ -174,6 +172,18 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     opacity: 0.72;
     pointer-events: none;
 }
+.navbar-frosted::after,
+.mob-topbar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse at 18% 0%, rgba(241, 250, 255, 0.2), transparent 42%),
+        radial-gradient(ellipse at 82% 100%, rgba(184, 218, 243, 0.16), transparent 46%),
+        linear-gradient(180deg, rgba(239, 249, 255, 0.12), rgba(168, 203, 229, 0.035) 48%, rgba(229, 244, 255, 0.1));
+    pointer-events: none;
+}
 .navbar-frosted > .container {
     position: relative;
     z-index: 1;
@@ -183,26 +193,26 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
 .mob-topbar {
     display: none;
     position: fixed;
-    top: max(8px, env(safe-area-inset-top, 0px));
-    left: 12px;
-    right: 12px;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: 1050;
     isolation: isolate;
-    background: rgba(7, 14, 22, 0.78);
-    height: 56px;
+    background: rgba(177, 205, 226, 0.2);
+    height: calc(56px + env(safe-area-inset-top, 0px));
     align-items: center;
     justify-content: space-between;
-    padding: 0 1.25rem;
-    border: 1px solid rgba(220, 239, 255, 0.42);
-    border-radius: 14px;
-    box-shadow: 0 8px 28px rgba(0, 15, 35, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    padding: env(safe-area-inset-top, 0px) 1.25rem 0;
+    border: 1px solid rgba(220, 239, 255, 0.48);
+    border-radius: 0;
+    box-shadow: 0 8px 28px rgba(0, 15, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -12px 30px rgba(188, 219, 241, 0.1);
     padding-left: max(1.25rem, env(safe-area-inset-left));
     padding-right: max(1.25rem, env(safe-area-inset-right));
 }
 .navbar-frosted,
 .mob-topbar {
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
 }
 .mob-brand,
 .mob-hamburger {
@@ -524,8 +534,7 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
 /* ----- Spacer (agar konten tidak tertutup topbar) ----- */
 .mob-spacer {
     display: none;
-    height: 64px;
-    height: calc(64px + env(safe-area-inset-top, 0px));
+    height: calc(56px + env(safe-area-inset-top, 0px));
 }
 
 /* ----- Responsive breakpoint ----- */
@@ -536,8 +545,8 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
 
 /* ----- Landscape HP kecil (mis. iPhone SE landscape) ----- */
 @media (max-width: 767px) and (orientation: landscape) {
-    .mob-topbar { height: 48px; }
-    .mob-spacer { height: 56px; }
+    .mob-topbar { height: calc(48px + env(safe-area-inset-top, 0px)); }
+    .mob-spacer { height: calc(48px + env(safe-area-inset-top, 0px)); }
     .mob-nav > li > a { padding: 12px 1.5rem; min-height: 44px; }
 }
 
