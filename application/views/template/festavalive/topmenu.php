@@ -153,7 +153,7 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     isolation: isolate;
     width: 100%;
     margin: 0;
-    background: rgba(177, 205, 226, 0.2);
+    background: transparent;
     border: 1px solid rgba(220, 239, 255, 0.48);
     border-radius: 0;
     box-shadow: 0 8px 28px rgba(0, 15, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -12px 30px rgba(188, 219, 241, 0.1);
@@ -198,7 +198,7 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     right: 0;
     z-index: 1050;
     isolation: isolate;
-    background: rgba(177, 205, 226, 0.2);
+    background: transparent;
     height: calc(56px + env(safe-area-inset-top, 0px));
     align-items: center;
     justify-content: space-between;
@@ -550,12 +550,6 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     .mob-nav > li > a { padding: 12px 1.5rem; min-height: 44px; }
 }
 
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    .navbar-frosted,
-    .mob-topbar {
-        background: rgba(17, 30, 46, 0.94);
-    }
-}
 </style>
 
 <!-- Spacer -->
