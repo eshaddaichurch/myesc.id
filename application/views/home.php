@@ -384,6 +384,43 @@
     -webkit-playsinline: true; /* legacy iOS */
   }
 
+  .hero-section .snowfall {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .snowfall__flake {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+    animation: snowfall linear infinite;
+    will-change: transform;
+  }
+
+  @keyframes snowfall {
+    from {
+      transform: translate3d(0, -12px, 0);
+    }
+    to {
+      transform: translate3d(var(--snow-drift), calc(100vh + 24px), 0);
+    }
+  }
+
+  .hero-section .container {
+    z-index: 4;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-section .snowfall {
+      display: none;
+    }
+  }
+
 
 
 
@@ -394,6 +431,7 @@
 
     <section class="hero-section" id="section_1">
       <div class="section-overlay"></div>
+      <div class="snowfall" aria-hidden="true"></div>
       <div class="container d-flex justify-content-center align-items-center">
         <div class="row">
           <div class="col-12 mt-auto mb-5 text-center">
@@ -473,6 +511,28 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
+      const snowfall = document.querySelector('.snowfall');
+
+      if (snowfall && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const flakeCount = Math.min(52, Math.max(22, Math.round(window.innerWidth / 24)));
+
+        for (let i = 0; i < flakeCount; i++) {
+          const flake = document.createElement('span');
+          const duration = 16 + Math.random() * 16;
+          const size = 2 + Math.random() * 3;
+
+          flake.className = 'snowfall__flake';
+          flake.style.left = `${Math.random() * 100}%`;
+          flake.style.width = `${size}px`;
+          flake.style.height = `${size}px`;
+          flake.style.opacity = `${0.35 + Math.random() * 0.5}`;
+          flake.style.setProperty('--snow-drift', `${Math.round(Math.random() * 100 - 50)}px`);
+          flake.style.animationDuration = `${duration}s`;
+          flake.style.animationDelay = `${-Math.random() * duration}s`;
+          snowfall.appendChild(flake);
+        }
+      }
+
       const video = document.querySelector('.custom-video');
       
       if (video) {
