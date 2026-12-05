@@ -22,7 +22,7 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 
 <!-- ========== NAVBAR DESKTOP ========== -->
-<nav class="navbar navbar-expand-lg d-none d-md-block">
+<nav class="navbar navbar-expand-lg navbar-frosted d-none d-md-block">
     <div class="container">
         <img src="<?php echo base_url('myesc.id/assets/FestavaLive/video/esc10.png'); ?>"
             alt="Logo"
@@ -146,7 +146,18 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
 *::before,
 *::after { box-sizing: border-box; }
 
-/* ----- Topbar (hitam) ----- */
+/* ----- Frosted glass navigation ----- */
+.navbar-frosted {
+    position: relative;
+    z-index: 10;
+    background: linear-gradient(110deg, rgba(215, 235, 255, 0.17), rgba(92, 132, 174, 0.12) 52%, rgba(230, 244, 255, 0.16));
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(18px) saturate(155%);
+    border-bottom: 1px solid rgba(220, 239, 255, 0.32);
+    box-shadow: 0 8px 28px rgba(0, 15, 35, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* ----- Topbar ----- */
 .mob-topbar {
     display: none;
     position: fixed;
@@ -160,6 +171,13 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     border-bottom: 1px solid #1a1a1a;
     padding-left: max(1.25rem, env(safe-area-inset-left));
     padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+.mob-topbar {
+    background: linear-gradient(110deg, rgba(215, 235, 255, 0.17), rgba(92, 132, 174, 0.12) 52%, rgba(230, 244, 255, 0.16));
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(18px) saturate(155%);
+    border-bottom: 1px solid rgba(220, 239, 255, 0.32);
+    box-shadow: 0 8px 28px rgba(0, 15, 35, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .mob-brand {
     font-family: 'Figtree', sans-serif;
@@ -491,6 +509,13 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     .mob-topbar { height: 48px; }
     .mob-spacer { height: 48px; }
     .mob-nav > li > a { padding: 12px 1.5rem; min-height: 44px; }
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .navbar-frosted,
+    .mob-topbar {
+        background: rgba(17, 30, 46, 0.94);
+    }
 }
 </style>
 
