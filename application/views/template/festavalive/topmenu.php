@@ -154,9 +154,7 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     width: 100%;
     margin: 0;
     background: transparent;
-    border: 1px solid rgba(220, 239, 255, 0.48);
     border-radius: 0;
-    box-shadow: 0 8px 28px rgba(0, 15, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -12px 30px rgba(188, 219, 241, 0.1);
 }
 .navbar-frosted::before,
 .mob-topbar::before {
@@ -169,19 +167,7 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     background-repeat: repeat-x;
     background-position: center;
     background-size: auto 100%;
-    opacity: 0.72;
-    pointer-events: none;
-}
-.navbar-frosted::after,
-.mob-topbar::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background:
-        radial-gradient(ellipse at 18% 0%, rgba(241, 250, 255, 0.2), transparent 42%),
-        radial-gradient(ellipse at 82% 100%, rgba(184, 218, 243, 0.16), transparent 46%),
-        linear-gradient(180deg, rgba(239, 249, 255, 0.12), rgba(168, 203, 229, 0.035) 48%, rgba(229, 244, 255, 0.1));
+    opacity: 0.85;
     pointer-events: none;
 }
 .navbar-frosted > .container {
@@ -203,16 +189,9 @@ $menuLevel1 = isset($menuTree['__root__']) ? $menuTree['__root__'] : array();
     align-items: center;
     justify-content: space-between;
     padding: env(safe-area-inset-top, 0px) 1.25rem 0;
-    border: 1px solid rgba(220, 239, 255, 0.48);
     border-radius: 0;
-    box-shadow: 0 8px 28px rgba(0, 15, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -12px 30px rgba(188, 219, 241, 0.1);
     padding-left: max(1.25rem, env(safe-area-inset-left));
     padding-right: max(1.25rem, env(safe-area-inset-right));
-}
-.navbar-frosted,
-.mob-topbar {
-    -webkit-backdrop-filter: blur(22px) saturate(140%);
-    backdrop-filter: blur(22px) saturate(140%);
 }
 .mob-brand,
 .mob-hamburger {
